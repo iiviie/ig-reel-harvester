@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>IG Reel Harvester</title>
+  <style>
+    body { width: 320px; margin: 0; padding: 14px; font: 13px/1.4 system-ui, sans-serif; color: #111; }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    .count { font-size: 28px; font-weight: 700; }
+    .muted { color: #666; font-size: 12px; }
+    label { display: flex; gap: 6px; align-items: center; margin: 10px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    button { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background: #f7f7f7; cursor: pointer; font: inherit; }
+    button:hover { background: #eee; }
+    button.primary { grid-column: 1 / -1; background: #111; color: #fff; border-color: #111; }
+    button.danger { grid-column: 1 / -1; color: #b00020; }
+    #status { min-height: 16px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>IG Reel Harvester</h1>
+  <div><span class="count" id="count">0</span> <span id="countLabel">reels</span></div>
+  <div class="muted" id="metrics"></div>
+  <label id="filterRow" hidden><input type="checkbox" id="onlyProfile" checked> Only reels from <b id="profile"></b></label>
+  <div class="grid">
+    <button class="primary" id="copy">Copy links</button>
+    <button id="txt">links.txt</button>
+    <button id="csv">reels.csv</button>
+    <button id="json">reels.json</button>
+    <button id="copyCsv">Copy CSV</button>
+    <button class="danger" id="clear">Clear all collected</button>
+  </div>
+  <div class="muted" id="status"></div>
+  <script src="extract.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

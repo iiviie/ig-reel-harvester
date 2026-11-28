@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "IG Reel Harvester",
+  "version": "1.0.0",
+  "description": "Collects Instagram reel links (and their metrics) as you scroll, then exports them for yt-dlp.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["https://www.instagram.com/*"],
+  "action": {
+    "default_title": "IG Reel Harvester",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["extract.js", "injected.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["extract.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
