@@ -78,7 +78,9 @@
   function scanDom() {
     const owner = X.profileFromPath(location.pathname);
     document.querySelectorAll('a[href*="/reel/"], a[href*="/reels/"]').forEach((a) => {
-      const m = (a.getAttribute('href') || '').match(LINK_RE);
+      // a.pathname works for both relative and absolute hrefs.
+      if (a.hostname && a.hostname !== location.hostname && !/(^|\.)instagram\.com$/.test(a.hostname)) return;
+      const m = (a.pathname || '').match(LINK_RE);
       if (!m) return;
       const code = m[2];
       queue({
@@ -95,7 +97,7 @@
   function scheduleScan() {
     if (scanScheduled) return;
     scanScheduled = true;
-    setTimeout(() => { scanScheduled = false; scanScripts(); scanDom(); }, 300);
+    setTimeout(() => { scanScheduled = false; safe('scripts', scanScripts); safe('links', scanDom); }, 300);
   }
 
   // On-page counter so you can see it working while you scroll.
@@ -135,16 +137,35 @@
     updateBadge();
   });
 
+  // The popup pings this when it opens: rescan now, save immediately, and
+  // confirm the script is running in this tab.
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (!msg || msg.type !== 'igrh-scan') return;
+    safe('scan', () => { scanScripts(); scanDom(); });
+    clearTimeout(flushTimer);
+    flushTimer = null;
+    flushChain = flushChain.then(flush);
+    flushChain.then(() => sendResponse({ ok: true, seen: known.size }));
+    return true;
+  });
+
+  function safe(label, fn) {
+    try { fn(); } catch (e) { console.warn('[IG Reel Harvester]', label, e); }
+  }
+
   let lastPath = location.pathname;
   function start() {
-    mountBadge();
-    scanScripts();
-    scanDom();
-    new MutationObserver(() => {
-      if (location.pathname !== lastPath) { lastPath = location.pathname; updateBadge(); }
-      scheduleScan();
-    }).observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener('scroll', scheduleScan, { passive: true });
+    // Each step is independent, so one failing doesn't stop the others.
+    safe('badge', mountBadge);
+    safe('scripts', scanScripts);
+    safe('links', scanDom);
+    safe('observer', () => {
+      new MutationObserver(() => {
+        if (location.pathname !== lastPath) { lastPath = location.pathname; updateBadge(); }
+        scheduleScan();
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    });
+    window.addEventListener('scroll', scheduleScan, { passive: true, capture: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

@@ -15,12 +15,14 @@
     button.primary { grid-column: 1 / -1; background: #111; color: #fff; border-color: #111; }
     button.danger { grid-column: 1 / -1; color: #b00020; }
     #status { min-height: 16px; margin-top: 8px; }
+    #warn { margin-top: 8px; padding: 8px; border-radius: 6px; background: #fff4e5; color: #7a4a00; font-size: 12px; }
   </style>
 </head>
 <body>
   <h1>IG Reel Harvester</h1>
   <div><span class="count" id="count">0</span> <span id="countLabel">reels</span></div>
   <div class="muted" id="metrics"></div>
+  <div id="warn" hidden></div>
   <label id="filterRow" hidden><input type="checkbox" id="onlyProfile" checked> Only reels from <b id="profile"></b></label>
   <div class="grid">
     <button class="primary" id="copy">Copy links</button>

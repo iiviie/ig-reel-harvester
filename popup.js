@@ -62,11 +62,22 @@ async function load() {
 }
 
 async function init() {
+  let tab = null;
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const url = tab && tab.url ? new URL(tab.url) : null;
     if (url && url.hostname === 'www.instagram.com') profile = X.profileFromPath(url.pathname);
-  } catch { /* not an Instagram tab */ }
+    else tab = null;
+  } catch { tab = null; }
+
+  // Ask the page to rescan right now. No answer means the extension isn't
+  // running in this tab, which happens when the tab was open before install.
+  if (tab) {
+    chrome.tabs.sendMessage(tab.id, { type: 'igrh-scan' }).then(load).catch(() => {
+      $('warn').textContent = 'The extension isn’t running in this tab yet. Reload the page (Cmd+R), then scroll again.';
+      $('warn').hidden = false;
+    });
+  }
   if (profile) {
     $('profile').textContent = '@' + profile;
     $('filterRow').hidden = false;
