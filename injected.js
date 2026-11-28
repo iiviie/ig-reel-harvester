@@ -1,18 +1,19 @@
 // Runs in Instagram's own page world. Wraps fetch and XHR so that every API /
-// GraphQL response Instagram loads while you scroll is also read by us, and any
-// reels in it (with play/like/comment counts) are posted to content.js.
+// GraphQL response Instagram loads while you scroll is passed to content.js,
+// which pulls the reels (with play/like/comment counts) out of it.
+// Kept dependency-free on purpose: Chrome injects a file listed in two
+// content_scripts entries only once, so this can't share extract.js.
 (() => {
   if (window.__igReelHarvesterHooked) return;
   window.__igReelHarvesterHooked = true;
 
   const SOURCE = 'ig-reel-harvester';
-  const X = window.IGReelExtract;
   const INTERESTING = /\/(api\/v1|graphql|api\/graphql)\b/;
+  const HAS_MEDIA = /"(code|shortcode)"\s*:/;
 
   function handle(text) {
-    const records = X.parseResponseText(text);
-    if (records.length) {
-      window.postMessage({ source: SOURCE, type: 'records', records }, location.origin);
+    if (typeof text === 'string' && HAS_MEDIA.test(text)) {
+      window.postMessage({ source: SOURCE, type: 'raw', text }, location.origin);
     }
   }
 

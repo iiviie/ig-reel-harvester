@@ -48,9 +48,11 @@
   // 1. API responses from injected.js
   window.addEventListener('message', (ev) => {
     if (ev.source !== window || !ev.data || ev.data.source !== SOURCE) return;
-    if (ev.data.type === 'records' && Array.isArray(ev.data.records)) {
-      const owner = X.profileFromPath(location.pathname);
-      for (const r of ev.data.records) queue({ ...r, page_owner: owner });
+    if (ev.data.type === 'raw' && typeof ev.data.text === 'string') {
+      safe('api', () => {
+        const owner = X.profileFromPath(location.pathname);
+        for (const r of X.parseResponseText(ev.data.text)) queue({ ...r, page_owner: owner });
+      });
     }
   });
 
